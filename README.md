@@ -58,6 +58,20 @@ user-friendly dashboard.
 - Focus timer
 - Advanced academic analytics
 
+## 🖥️ Application Preview
+
+### Dashboard
+
+![StudyFlow Dashboard](dashboard.png)
+
+### Academic Calendar
+
+![Academic Calendar](calendar.png)
+
+### Study Task Management
+
+![Study Tasks](study-tasks.png)
+
 ## 📚 About the Project
 
 As an Informatics student, I wanted to create something that would be useful not only for me but also for other students. Managing exams, deadlines and study tasks can sometimes be overwhelming, which inspired me to create StudyFlow.
