@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>StudyFlow — Academic Planner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- Navigation sidebar -->
+<aside class="sidebar">
+
+    <div class="logo">
+        <span class="logo-icon">S</span>
+        Study<span>Flow.</span>
+    </div>
+
+    <p class="menu-label">WORKSPACE</p>
+
+    <nav>
+        <a href="#dashboard" class="active">▦ Dashboard</a>
+        <a href="#exams">◈ My Exams</a>
+        <a href="#calendar">▣ Calendar</a>
+        <a href="#tasks">✓ Study Tasks</a>
+        <a href="#grades">↗ My Grades</a>
+        <a href="#notifications">♧ Notifications</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <span class="small-label">YOUR STUDY JOURNEY</span>
+        <h3>Dream big.<br>Study smart.</h3>
+        <p>Every small step matters.</p>
+    </div>
+
+</aside>
+
+<!-- Main website -->
+<main class="main-content" id="dashboard">
+
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">YOUR ACADEMIC WORKSPACE</p>
+            <h2>Overview</h2>
+        </div>
+
+        <div class="profile">
+            <a href="#notifications" class="notification-icon">
+                ♧ {{ reminders|length }}
+            </a>
+            <div class="avatar">S</div>
+            <div>
+                <strong>Student</strong>
+                <small>My workspace</small>
+            </div>
+        </div>
+    </header>
+
+    <!-- Welcome banner -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-label">YOUR FUTURE STARTS TODAY</span>
+
+            <h1>Make this semester<br>your best one yet.</h1>
+
+            <p>
+                Organize your exams, stay focused and
+                achieve your academic goals.
+            </p>
+
+            <a href="#add-exam" class="white-button">
+                + Schedule an exam
+            </a>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="floating-card card-one">A+</div>
+            <div class="floating-card card-two">✓</div>
+            <div class="floating-card card-three">✦</div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+        <article class="stat-card blue">
+            <span>UPCOMING EXAMS</span>
+            <h2>{{ upcoming|length }}</h2>
+            <p>Stay ahead of your deadlines</p>
+        </article>
+
+        <article class="stat-card orange">
+            <span>NEXT EXAM</span>
+            <h2>
+                {% if upcoming %}
+                    {{ upcoming[0].days_left }} days
+                {% else %}
+                    —
+                {% endif %}
+            </h2>
+            <p>
+                {{ upcoming[0].subject if upcoming
+                   else "No upcoming exams" }}
+            </p>
+        </article>
+
+        <article class="stat-card purple">
+            <span>STUDY PROGRESS</span>
+            <h2>{{ progress }}%</h2>
+            <p>{{ completed_tasks }} tasks completed</p>
+        </article>
+
+        <article class="stat-card green">
+            <span>AVERAGE GRADE</span>
+            <h2>{{ average }}%</h2>
+            <p>Your academic performance</p>
+        </article>
+
+    </section>
+
+    <!-- Exams and calendar -->
+    <div class="dashboard-grid">
+
+        <section class="panel" id="exams">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLAN AHEAD</p>
+                    <h2>My exams</h2>
+                </div>
+
+                <a class="primary-button" href="#add-exam">
+                    + Add exam
+                </a>
+            </div>
+
+            {% for exam in exams %}
+
+            <article class="exam-row">
+
+                <div class="subject-icon
+                    {{ exam.difficulty|lower }}">
+                    {{ exam.subject[0]|upper }}
+                </div>
+
+                <div class="exam-info">
+                    <h3>{{ exam.subject }}</h3>
+                    <p>
+                        {{ exam.exam_date }}
+                        · {{ exam.exam_time }}
+                    </p>
+
+                    {% if exam.notes %}
+                        <small>{{ exam.notes }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="exam-status">
+                    <span class="badge
+                        {{ exam.difficulty|lower }}">
+                        {{ exam.difficulty }}
+                    </span>
+
+                    <small>
+                        {% if not exam.upcoming %}
+                            Past exam
+                        {% elif exam.days_left == 0 %}
+                            Today
+                        {% else %}
+                            {{ exam.days_left }} days left
+                        {% endif %}
+                    </small>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('delete_exam',
+                              exam_id=exam.id) }}">
+                    <button class="delete-button"
+                            aria-label="Delete exam">
+                        ×
+                    </button>
+                </form>
+
+            </article>
+
+            {% else %}
+                <div class="empty-state">
+                    <h3>No exams scheduled</h3>
+                    <p>Add your first exam to get started.</p>
+                </div>
+            {% endfor %}
+
+        </section>
+
+        <!-- Academic calendar -->
+        <section class="panel" id="calendar">
+
+            <p class="eyebrow">YOUR SCHEDULE</p>
+
+            <div class="calendar-heading">
+                <a href="{{ url_for('index',
+                    year=previous.year,
+                    month=previous.month) }}#calendar">
+                    ‹
+                </a>
+
+                <h2>{{ month_name }} {{ year }}</h2>
+
+                <a href="{{ url_for('index',
+                    year=next_month.year,
+                    month=next_month.month) }}#calendar">
+                    ›
+                </a>
+            </div>
+
+            <div class="calendar-grid">
+
+                {% for day in
+                    ["Mon", "Tue", "Wed", "Thu",
+                     "Fri", "Sat", "Sun"] %}
+                    <div class="weekday">{{ day }}</div>
+                {% endfor %}
+
+                {% for week in weeks %}
+                    {% for day in week %}
+
+                        {% set key = "%04d-%02d-%02d"
+                            |format(year, month, day) %}
+
+                        <div class="calendar-day
+                            {% if day == 0 %} blank
+                            {% elif key == today.isoformat() %}
+                                today
+                            {% endif %}
+                            {% if key in exam_days %}
+                                has-exam
+                            {% endif %}"
+                            title="{{ exam_days.get(key, [])
+                                     |join(', ') }}">
+
+                            {% if day != 0 %}
+                                {{ day }}
+
+                                {% if key in exam_days %}
+                                    <span class="exam-dot"></span>
+                                {% endif %}
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+                {% endfor %}
+
+            </div>
+
+            <p class="calendar-legend">
+                <span class="legend-dot"></span>
+                Scheduled exam
+            </p>
+
+        </section>
+
+    </div>
+
+    <!-- Notifications -->
+    <section class="panel" id="notifications">
+        <p class="eyebrow">STAY PREPARED</p>
+        <h2>Notifications</h2>
+
+        {% for reminder in reminders %}
+            <div class="reminder">
+                <strong>Exam reminder</strong>
+                <p>{{ reminder }}</p>
+            </div>
+        {% else %}
+            <p class="muted">You're all caught up!</p>
+        {% endfor %}
+
+        {% if upcoming %}
+            <div class="smart-tip">
+                <strong>✦ Smart study suggestion</strong>
+                <p>
+                    Start preparing for
+                    {{ upcoming[0].subject }}.
+                    It is your closest upcoming exam.
+                </p>
+            </div>
+        {% endif %}
+
+        <a href="#notifications" class="text-link"
+           onclick="">
+            <!-- No JavaScript is needed. -->
+        </a>
+        <a href="{{ url_for('index') }}#notifications"
+           class="text-link">
+            Refresh reminders
+        </a>
+
+    </section>
+
+    <!-- Add exam form -->
+    <section class="panel" id="add-exam">
+
+        <p class="eyebrow">ORGANIZE YOUR SEMESTER</p>
+        <h2>Schedule a new exam</h2>
+
+        <form action="{{ url_for('add_exam') }}"
+              method="POST" class="form-grid">
+
+            <label>
+                Subject
+                <input type="text" name="subject"
+                       placeholder="e.g. Computer Science"
+                       required>
+            </label>
+
+            <label>
+                Exam date
+                <input type="date" name="exam_date" required>
+            </label>
+
+            <label>
+                Exam time
+                <input type="time" name="exam_time" required>
+            </label>
+
+            <label>
+                Difficulty
+                <select name="difficulty">
+                    <option>Easy</option>
+                    <option>Medium</option>
+                    <option>Hard</option>
+                </select>
+            </label>
+
+            <label class="full-width">
+                Notes
+                <textarea name="notes"
+                    placeholder="Topics, chapters, classroom...">
+                </textarea>
+            </label>
+
+            <button class="primary-button full-width">
+                Save exam
+            </button>
+
+        </form>
+
+    </section>
+
+    <div class="dashboard-grid">
+
+        <!-- Study tasks -->
+        <section class="panel" id="tasks">
+            <p class="eyebrow">BUILD BETTER HABITS</p>
+            <h2>Study tasks</h2>
+
+            <progress value="{{ progress }}" max="100">
+                {{ progress }}%
+            </progress>
+
+            <p class="muted">{{ progress }}% completed</p>
+
+            <form method="POST"
+                  action="{{ url_for('add_task') }}"
+                  class="inline-form">
+
+                <input name="title"
+                       placeholder="New study task..."
+                       required>
+
+                <button class="primary-button">Add</button>
+            </form>
+
+            {% for task in tasks %}
+                <div class="task-row">
+
+                    <form method="POST"
+                          action="{{ url_for('toggle_task',
+                                  task_id=task.id) }}">
+
+                        <button class="task-check"
+                                aria-label="Toggle task">
+                            {{ "✓" if task.completed else "○" }}
+                        </button>
+
+                    </form>
+
+                    <span class="{{ 'completed'
+                                   if task.completed else '' }}">
+                        {{ task.title }}
+                    </span>
+
+                    <form method="POST"
+                          action="{{ url_for('delete_task',
+                                  task_id=task.id) }}">
+                        <button class="delete-button"
+                                aria-label="Delete task">×</button>
+                    </form>
+
+                </div>
+            {% endfor %}
+
+        </section>
+
+        <!-- Grade tracker -->
+        <section class="panel" id="grades">
+
+            <p class="eyebrow">TRACK YOUR SUCCESS</p>
+            <h2>Academic performance</h2>
+
+            <div class="grade-average">
+                <strong>{{ average }}%</strong>
+                <span>Average grade</span>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('add_grade') }}"
+                  class="inline-form">
+
+                <input name="subject"
+                       placeholder="Subject" required>
+
+                <input type="number" name="score"
+                       min="0" max="100" step="0.1"
+                       placeholder="%" required>
+
+                <button class="primary-button">Add</button>
+
+            </form>
+
+            {% for grade in grades %}
+                <div class="grade-row">
+                    <span>{{ grade.subject }}</span>
+                    <strong>{{ grade.score }}%</strong>
+
+                    <form method="POST"
+                          action="{{ url_for('delete_grade',
+                                  grade_id=grade.id) }}">
+                        <button class="delete-button"
+                                aria-label="Delete grade">×</button>
+                    </form>
+                </div>
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+    <footer>
+        StudyFlow © {{ today.year }} · Designed for students.
+    </footer>
+
+</main>
+
+</body>
+</html>
