@@ -39,7 +39,7 @@ Run the application:
 
 Open your browser and visit:
 
-    http://127.0.0.1
+    https://aleksandrazhv.pythonanywhere.com/
 
 If using the customized local address, configure
 your hosts file and use http://studyplaner instead.
