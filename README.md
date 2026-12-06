@@ -41,9 +41,6 @@ Open your browser and visit:
 
     https://aleksandrazhv.pythonanywhere.com/
 
-If using the customized local address, configure
-your hosts file and use http://studyplaner instead.
-
 ## 🎨 Design
 
 Professional Premium design featuring bright colors,
